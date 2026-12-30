@@ -1,0 +1,9 @@
+{
+  "appId": "com.sungiepoo.hotdealradar",
+  "appName": "핫딜 레이더",
+  "webDir": "docs",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#111214"
+  }
+}

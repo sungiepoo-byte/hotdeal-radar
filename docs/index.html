@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<meta name="description" content="실시간 검증 특가, 위시리스트, 진짜 단가 비교 계산기를 한 번에 — 핫딜 레이더">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>핫딜 레이더 · 실시간 특가·위시리스트</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --hot: #D9381E;
+    --hot-bg: #FDECE9;
+    --good: #0A7A55;
+    --good-bg: #E7F6F0;
+    --warn: #B25E09;
+    --warn-bg: #FEF3E6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --hot: #FF7B66;
+      --hot-bg: rgba(255, 107, 82, 0.16);
+      --good: #4AD3A0;
+      --good-bg: rgba(74, 211, 160, 0.15);
+      --warn: #FFB65C;
+      --warn-bg: rgba(255, 182, 92, 0.15);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .update-pill {
+    font-size: 12px;
+    color: var(--quiet);
+    background: var(--card);
+    padding: 6px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .stat-num {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .stat-num span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-left: 2px;
+  }
+  .stat-num.hot { color: var(--hot); }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .input, select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--card);
+    color: var(--text);
+    border: none;
+    border-radius: 12px;
+    padding: 0 14px;
+    height: 44px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+  }
+  .input::placeholder { color: var(--faint); }
+  .input:focus, select:focus { box-shadow: 0 0 0 2px var(--key); }
+  .fill-input { background: var(--fill); }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    border: none;
+    background: var(--card);
+    color: var(--quiet);
+    border-radius: 999px;
+    padding: 0 14px;
+    height: 38px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip:active, .btn:active, .tab-btn:active, .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .count-text {
+    font-size: 13px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .sort-select {
+    width: auto;
+    min-width: 112px;
+    height: 36px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 12px;
+    background: var(--card);
+    border-radius: 999px;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .list.deal-grid { grid-template-columns: repeat(2, 1fr); }
+    .wish-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  }
+  .wish-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--fill);
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .tag.hot { background: var(--hot-bg); color: var(--hot); }
+  .tag.good { background: var(--good-bg); color: var(--good); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+
+  .card-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.38;
+    text-wrap: balance;
+  }
+  .icon-btn {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: none;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 120ms ease-out;
+  }
+  .icon-btn.saved {
+    background: var(--hot-bg);
+    color: var(--hot);
+  }
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .price-main {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--hot);
+  }
+  .price-meta {
+    font-size: 12.5px;
+    color: var(--quiet);
+  }
+  .reason {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--quiet);
+    background: var(--fill);
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    flex: 1;
+    transition: transform 120ms ease-out;
+    white-space: nowrap;
+  }
+  .btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .btn.coupon {
+    background: var(--good-bg);
+    color: var(--good);
+  }
+  .btn.danger {
+    background: var(--hot-bg);
+    color: var(--hot);
+  }
+
+  .meta-list {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 6px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .meta-k { color: var(--quiet); font-weight: 600; }
+  .meta-v { color: var(--text); }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .mini-btn {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* Calculator */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .calc-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin: 10px 0 4px;
+  }
+  .calc-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .winner-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .winner-card.win-a, .winner-card.win-b { background: var(--good-bg); }
+  .winner-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--good);
+  }
+  .winner-sub {
+    font-size: 13.5px;
+    margin: 6px 0 0;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Bottom Tabs */
+  nav.tabs {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--card);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+    z-index: 20;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    height: 48px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 120ms ease-out;
+  }
+  .tab-btn .ico { font-size: 17px; line-height: 1; }
+  .tab-btn.active {
+    background: var(--fill);
+    color: var(--text);
+  }
+
+  /* Modal Sheet */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .sheet {
+    background: var(--card);
+    width: 100%;
+    max-width: 480px;
+    border-radius: 22px;
+    padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+  }
+  .sheet h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .empty {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 class="brand-title">핫딜 레이더</h1>
+      <p class="brand-sub">실시간 검증 특가 · 위시리스트 · 진짜 단가 비교</p>
+    </div>
+    <span class="update-pill" id="updatedPill">12/30 21:05 기준</span>
+  </header>
+
+  <section class="stats-grid" aria-label="요약">
+    <div class="stat-card">
+      <div class="stat-label">진행 핫딜</div>
+      <div class="stat-num" id="statDeals">15<span>건</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">찜한 딜</div>
+      <div class="stat-num hot" id="statSaved">0<span>건</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">위시 품목</div>
+      <div class="stat-num" id="statWish">5<span>개</span></div>
+    </div>
+  </section>
+
+  <!-- View 1: Deals -->
+  <section id="view-deals" class="view active">
+    <div class="search-row">
+      <input id="dealSearch" class="input" type="search" placeholder="품목, 쇼핑몰 검색 (예: 감귤, 삼겹살, 쿠팡)">
+    </div>
+    <div class="chips" id="catChips">
+      <button class="chip active" data-cat="all">전체</button>
+      <button class="chip" data-cat="wish">위시 매칭</button>
+      <button class="chip" data-cat="fresh">신선·정육·수산</button>
+      <button class="chip" data-cat="food">간식·간편식</button>
+      <button class="chip" data-cat="living">생필품·쿠폰</button>
+      <button class="chip" data-cat="saved">찜한 딜</button>
+    </div>
+    <div class="toolbar">
+      <span class="count-text" id="dealCount">15건 표시 중</span>
+      <select id="dealSort" class="sort-select" aria-label="정렬">
+        <option value="default">추천순</option>
+        <option value="priceAsc">가격 낮은순</option>
+        <option value="urgent">마감 임박순</option>
+      </select>
+    </div>
+    <div id="dealList" class="list deal-grid"></div>
+  </section>
+
+  <!-- View 2: Wishlist -->
+  <section id="view-wish" class="view">
+    <div class="section-head">
+      <h2 class="section-title">내 위시리스트</h2>
+      <button class="mini-btn" id="openAddWishBtn">+ 품목 추가</button>
+    </div>
+    <div id="wishList" class="wish-grid"></div>
+    <div class="card" style="margin-top:12px;">
+      <p class="reason" style="background:transparent;padding:0;">목표가를 입력해 두면 최신 핫딜과 바로 비교할 수 있어요. 찜·목표가·추가 품목은 이 기기에 자동 저장됩니다.</p>
+      <button class="btn primary" id="refreshInfoBtn" type="button">최신 특가 갱신 안내</button>
+    </div>
+  </section>
+
+  <!-- View 3: Unit Price Calculator -->
+  <section id="view-calc" class="view">
+    <div class="section-head">
+      <h2 class="section-title">진짜 단가 계산기</h2>
+    </div>
+    <div class="chips" id="presetChips">
+      <button class="chip active" data-unit="100" data-label="100g당">삼겹살·고기 (100g당)</button>
+      <button class="chip" data-unit="1" data-label="1구당">달걀 (1구당)</button>
+      <button class="chip" data-unit="1000" data-label="1kg당">과일·쌀 (1kg당)</button>
+      <button class="chip" data-unit="100" data-label="100ml당">음료·세제 (100ml당)</button>
+      <button class="chip" data-unit="1" data-label="1개당">생필품 (1개당)</button>
+    </div>
+    <div class="calc-grid">
+      <div class="card">
+        <div class="card-title">상품 A</div>
+        <label class="field-label" for="aPrice">상품 가격 (원)</label>
+        <input id="aPrice" class="input fill-input" type="number" inputmode="numeric" value="15530" placeholder="예: 15530">
+        <div class="calc-row">
+          <div>
+            <label class="field-label" for="aShip">배송비 (원)</label>
+            <input id="aShip" class="input fill-input" type="number" inputmode="numeric" value="0" placeholder="0">
+          </div>
+          <div>
+            <label class="field-label" for="aDisc">쿠폰·카드 할인 (원)</label>
+            <input id="aDisc" class="input fill-input" type="number" inputmode="numeric" value="0" placeholder="0">
+          </div>
+        </div>
+        <label class="field-label" for="aQty">총 용량·개수 (g, ml, 구, 개)</label>
+        <input id="aQty" class="input fill-input" type="number" inputmode="decimal" value="2000" placeholder="예: 2000">
+        <div class="price-meta" id="aResult" style="margin-top:10px;font-weight:700;color:var(--text);"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">상품 B</div>
+        <label class="field-label" for="bPrice">상품 가격 (원)</label>
+        <input id="bPrice" class="input fill-input" type="number" inputmode="numeric" value="26980" placeholder="예: 26980">
+        <div class="calc-row">
+          <div>
+            <label class="field-label" for="bShip">배송비 (원)</label>
+            <input id="bShip" class="input fill-input" type="number" inputmode="numeric" value="0" placeholder="0">
+          </div>
+          <div>
+            <label class="field-label" for="bDisc">쿠폰·카드 할인 (원)</label>
+            <input id="bDisc" class="input fill-input" type="number" inputmode="numeric" value="0" placeholder="0">
+          </div>
+        </div>
+        <label class="field-label" for="bQty">총 용량·개수 (g, ml, 구, 개)</label>
+        <input id="bQty" class="input fill-input" type="number" inputmode="decimal" value="3000" placeholder="예: 3000">
+        <div class="price-meta" id="bResult" style="margin-top:10px;font-weight:700;color:var(--text);"></div>
+      </div>
+    </div>
+    <div id="winnerBox" class="winner-card">
+      <p class="winner-title" id="winnerTitle">계산 결과를 확인하세요</p>
+      <p class="winner-sub" id="winnerSub">가격·배송비·할인을 넣으면 진짜 싼 쪽을 바로 알려 드려요.</p>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="하단 탭">
+  <button class="tab-btn active" data-tab="deals"><span class="ico">🔥</span><span>오늘의 핫딜</span></button>
+  <button class="tab-btn" data-tab="wish"><span class="ico">🎯</span><span>위시리스트</span></button>
+  <button class="tab-btn" data-tab="calc"><span class="ico">🧮</span><span>단가 계산기</span></button>
+</nav>
+
+<!-- Add/Edit Wish Modal -->
+<div class="modal-bg" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishModalTitle">
+  <div class="sheet">
+    <h3 id="wishModalTitle">위시 품목 추가</h3>
+    <label class="field-label" for="wName">품목 이름</label>
+    <input id="wName" class="input fill-input" type="text" placeholder="예: 물티슈 100매 10팩">
+    <label class="field-label" for="wTarget">목표가 (선택)</label>
+    <input id="wTarget" class="input fill-input" type="text" placeholder="예: 12,000원 이하">
+    <label class="field-label" for="wNote">메모 (선택)</label>
+    <input id="wNote" class="input fill-input" type="text" placeholder="예: 캡형 무향 선호">
+    <div class="sheet-actions">
+      <button class="btn" id="cancelWishBtn">취소</button>
+      <button class="btn primary" id="saveWishBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-bg" id="delModal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h3>이 품목을 삭제할까요?</h3>
+    <p class="brand-sub" id="delTargetName" style="margin:0;"></p>
+    <div class="sheet-actions">
+      <button class="btn" id="cancelDelBtn">취소</button>
+      <button class="btn danger" id="confirmDelBtn">삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- Refresh Info Modal -->
+<div class="modal-bg" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+  <div class="sheet">
+    <h3 id="infoModalTitle">최신 특가 갱신 안내</h3>
+    <p class="brand-sub" style="margin:0;line-height:1.6;color:var(--text);">특가 목록과 위시 최저가는 앱이 새 버전으로 업데이트될 때 최신 핫딜로 갱신돼요. 지금 보고 있는 기준 시각은 상단 배지에 표시돼 있어요.<br><br>찜한 딜·목표가·직접 추가한 품목은 이 기기에 그대로 저장돼요.</p>
+    <div class="sheet-actions">
+      <button class="btn primary" id="closeInfoBtn" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DEALS = [
+    { id: "d1", title: "고당도 제주 노지 감귤 10kg (대과)", cat: "fresh", wish: false, badges: ["신규", "42%↓"], priceNum: 9570, price: "9,570원", ship: "무료배송", recent: "옥션 9,690원 / G마켓 10,690원", store: "G마켓", reason: "1kg당 957원, 만 원 밑 대과 특가 (12/30 19:11 신규)", url: "https://hotdealking.com/deal/%ea%b3%a0%eb%8b%b9%eb%8f%84-%ec%a0%9c%ec%a3%bc-%eb%85%b8%ec%a7%80-%ea%b0%90%ea%b7%a410kg-gcz/", couponUrl: "", urgent: 0 },
+    { id: "d2", title: "통영 비단 홍가리비 4kg (1kg×4개)", cat: "fresh", wish: true, badges: ["역대 최저", "위시 매칭"], priceNum: 9000, price: "9,000원", ship: "네멤 무배", recent: "타몰 21,560~27,600원", store: "네이버쇼핑", reason: "1kg당 2,250원 역대 최저가 · 21:05 현재 진행 유지", url: "https://hotdealking.com/deal/%ed%86%b5%ec%98%81-%eb%b9%84%eb%8b%a8-%ed%99%8d-%ea%b0%80%eb%a6%ac%eb%b9%84-4kg-g6e/", couponUrl: "", urgent: 0 },
+    { id: "d3", title: "빅파이 거제유자 324g × 3개", cat: "food", wish: false, badges: ["신규", "90일 최저"], priceNum: 11190, price: "11,190원", ship: "무료배송", recent: "직전 최저 11,390원", store: "쿠팡", reason: "오늘 최다 반응 1위 · 90일 최저가 갱신", url: "https://hotdealking.com/deal/%eb%b9%85%ed%8c%8c%ec%9d%b4-%ea%b1%b0%ec%a0%9c%ec%9c%a0%ec%9e%90-324g-3%ea%b0%9c-gbz/", couponUrl: "", urgent: 0 },
+    { id: "d4", title: "필립스 알카라인 AA 건전지 40개입", cat: "living", wish: false, badges: ["신규", "90일 최저"], priceNum: 10640, price: "10,640원", ship: "와우 무배", recent: "직전 11,840원 / 다나와 12,970원", store: "쿠팡", reason: "개당 266원 대용량 · 90일 최저가 갱신", url: "https://hotdealking.com/deal/%ed%95%84%eb%a6%bd%ec%8a%a4-%ec%95%8c%ec%b9%b4%eb%9d%bc%ec%9d%b8-%eb%8c%80%ec%9a%a9%eb%9f%89-aa-%ea%b1%b4%ec%a0%84%ec%a7%80-40%ea%b0%9c%ec%9e%85-1%ea%b0%9c-gbm/", couponUrl: "", urgent: 0 },
+    { id: "d5", title: "유귀열 도가니탕 700g × 5팩 (10인분)", cat: "food", wish: false, badges: ["신규"], priceNum: 19960, price: "19,960원", ship: "무료배송", recent: "타몰 쿠폰가 20,370원", store: "롯데온", reason: "100g당 570원 · 12/30 20:32 등록", url: "https://hotdeal.zip/%EC%9C%A0%EA%B7%80%EC%97%B4-%EB%8F%84%EA%B0%80%EB%8B%88%ED%83%95-700g-5%ED%8C%A9-61j4", couponUrl: "", urgent: 0 },
+    { id: "d6", title: "자연산 대방어 필렛 500g", cat: "fresh", wish: true, badges: ["오늘 자정 마감", "위시 매칭"], priceNum: 25760, price: "25,760원", ship: "무료배송", recent: "온라인 평균 31,900원", store: "토스쇼핑", reason: "토스 하루특가 · G마켓 22,980원과 비교 추천", url: "https://deal.lab24.me/deal/472373", couponUrl: "", urgent: 1 },
+    { id: "d7", title: "수비드 통삼겹살 1kg × 2팩 (총 2kg)", cat: "fresh", wish: true, badges: ["오늘 자정 마감", "위시 매칭"], priceNum: 33900, price: "33,900원", ship: "무료배송", recent: "평시 39,000원+", store: "토스쇼핑", reason: "에어프라이어·캠핑용 하루특가 (자정 종료)", url: "https://etoland.co.kr/b/hotdeal/view/%EC%84%A0%EC%B0%A9%EC%88%9C%ED%8A%B9%EA%B0%80-%EC%88%98%EB%B9%84%EB%93%9C-%ED%86%B5%EC%82%BC%EA%B2%B9%EC%82%B4-1kg-2%ED%8C%A9-9699112", couponUrl: "", urgent: 1 },
+    { id: "d8", title: "네덜란드산 대패 삼겹살 2kg (1kg+1kg)", cat: "fresh", wish: true, badges: ["위시 매칭"], priceNum: 15530, price: "15,530원", ship: "무료배송", recent: "옥션 통삼겹 2kg 15,340원", store: "G마켓", reason: "100g당 777원 무배 · 21:05 진행 유지", url: "https://hotdeal.zip/%EB%84%A4%EB%8D%9C%EB%9E%80%EB%93%9C%EC%82%B0-%EB%8C%80%ED%8C%A8-%EC%82%BC%EA%B2%B9%EC%82%B4-2kg-61dk", couponUrl: "", urgent: 0 },
+    { id: "d9", title: "참삼겹살 500g × 6팩 (총 3kg)", cat: "fresh", wish: true, badges: ["위시 매칭"], priceNum: 26980, price: "26,980원", ship: "무료배송", recent: "12/10 최저 25,900원", store: "G마켓", reason: "100g당 899원 소분 6팩 무배 특가", url: "https://dasaja.co.kr/saja_korea/639412", couponUrl: "", urgent: 0 },
+    { id: "d10", title: "이마트 고래잇 페스타 황제방어회 240g", cat: "fresh", wish: true, badges: ["12/31~1/3", "위시 매칭"], priceNum: 19990, price: "19,990원", ship: "오프라인 행사", recent: "평시 25,000원+", store: "이마트", reason: "9~10kg급 제주 모슬포 대방어 4,000마리 한정", url: "https://www.diarypoint.com/news/articleView.html?idxno=8908", couponUrl: "", urgent: 0 },
+    { id: "d11", title: "난각번호 1번 유정란 무항생제 20구", cat: "fresh", wish: true, badges: ["위시 매칭"], priceNum: 11900, price: "11,900원", ship: "무료배송", recent: "평시 14,700원+", store: "온라인몰", reason: "구당 595원 · 60구 대용량(구당 312원)과 비교 추천", url: "https://www.hotdeals.kr/deals/InvenHotDeal/369488", couponUrl: "", urgent: 0 },
+    { id: "d12", title: "우체국쇼핑 구운계란 2판 60알", cat: "food", wish: false, badges: ["인기"], priceNum: 13900, price: "13,900원", ship: "무료배송", recent: "타 구운란 9,600~16,900원", store: "우체국쇼핑", reason: "구당 232원 · 21:05 진행 유지", url: "https://hotdeal.zip/%EC%9B%90%EC%A3%BC-%EC%A0%84%EC%A3%BC%ED%9D%AC%EB%8B%98%EC%9D%98-%EA%B5%AC%EC%9A%B4%EA%B3%84%EB%9E%80-2%ED%8C%90-60%EC%95%8C-61fn", couponUrl: "", urgent: 0 },
+    { id: "d13", title: "비비고 사골곰탕 500g × 18봉", cat: "food", wish: false, badges: ["90일 최저"], priceNum: 15900, price: "15,900원", ship: "무료배송", recent: "직전 17,690원", store: "토스쇼핑", reason: "봉당 883원 · 90일 최저가 갱신", url: "https://joop.kr/deals/4813011", couponUrl: "", urgent: 0 },
+    { id: "d14", title: "와이 액체세제 2.5L × 4개 (총 10L)", cat: "living", wish: false, badges: ["관측 최저"], priceNum: 6540, price: "6,540원", ship: "무료배송", recent: "최근 6,590~6,810원", store: "G마켓", reason: "1L당 654원 · 쿠폰 적용 시 6,530원", url: "https://item.gmarket.co.kr/Item?goodscode=4441849180", couponUrl: "", urgent: 0 },
+    { id: "d15", title: "네이버 수산대전 20% 할인쿠폰 (~1/12)", cat: "living", wish: true, badges: ["쿠폰", "위시 수산물"], priceNum: 0, price: "20% 할인", ship: "+3% 추가쿠폰", recent: "최대 1만원 할인", store: "네이버쇼핑", reason: "대방어·광어·홍가리비 등 국산 수산물 적용 가능", url: "https://shopping.naver.com/event/6b239b27c64c0007fea4e552", couponUrl: "https://shopping.naver.com/event/6b239b27c64c0007fea4e552", urgent: 0 }
+  ];
+
+  const DEFAULT_WISH = [
+    { id: "w_egg", name: "난각1번 달걀", target: "", bestPrice: "18,740원 (60구 무배)", unit: "구당 312원", store: "G마켓", recent: "20,750원 (알참참 60구)", url: "https://link.gmarket.co.kr/5dap0brfEB", note: "12/30 21:05 기준 60구 최저 유지" },
+    { id: "w_pork", name: "삼겹살", target: "", bestPrice: "15,340원 (통삼겹 2kg) / 10,980원 (듀록 1kg)", unit: "100g당 767원", store: "옥션 / G마켓", recent: "대패 2kg 15,530원", url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E792719480", note: "토스 수비드 2kg 33,900원 오늘 자정 마감" },
+    { id: "w_yellowtail", name: "대방어", target: "", bestPrice: "22,980원 (10kg+ 필렛 500g)", unit: "100g당 4,596원", store: "G마켓", recent: "토스 500g 25,760원", url: "https://item.gmarket.co.kr/Item?goodscode=4946355280", note: "이마트 240g 19,990원 내일(12/31) 시작" },
+    { id: "w_flatfish", name: "광어필렛", target: "", bestPrice: "16,990원 (400g) / 21,920원 (500g)", unit: "100g당 약 4,248원", store: "G마켓", recent: "400g 쿠폰가 무배", url: "https://item.gmarket.co.kr/Item?goodscode=4638226616", note: "네이버 수산대전 20% 쿠폰(1/12까지) 활용 가능" },
+    { id: "w_scallop", name: "홍가리비", target: "", bestPrice: "9,000원 (통영 4kg 네멤 무배)", unit: "1kg당 2,250원 · 역대 최저", store: "네이버쇼핑", recent: "타몰 21,560원~", url: "https://hotdealking.com/deal/%ed%86%b5%ec%98%81-%eb%b9%84%eb%8b%a8-%ed%99%8d-%ea%b0%80%eb%a6%ac%eb%b9%84-4kg-g6e/", note: "옵션3(1kg×4개) 기준 · 21:05 진행 유지" }
+  ];
+
+  const LS_BOOKMARK = "bookmark_";
+  const LS_WISH = "wish_";
+  const LS_WISH_DEL = "wish_deleted_";
+
+  const getBookmarks = () => {
+    const s = new Set();
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LS_BOOKMARK) && localStorage.getItem(k) === "1") {
+        s.add(k.slice(LS_BOOKMARK.length));
+      }
+    }
+    return s;
+  };
+
+  const getWishItems = () => {
+    const map = new Map();
+    DEFAULT_WISH.forEach(item => {
+      if (localStorage.getItem(LS_WISH_DEL + item.id) === "1") return;
+      const saved = localStorage.getItem(LS_WISH + item.id);
+      if (saved) {
+        try { map.set(item.id, JSON.parse(saved)); return; } catch {}
+      }
+      map.set(item.id, { ...item });
+    });
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(LS_WISH)) continue;
+      const id = k.slice(LS_WISH.length);
+      if (map.has(id) || localStorage.getItem(LS_WISH_DEL + id) === "1") continue;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj && obj.name) map.set(id, obj);
+      } catch {}
+    }
+    return Array.from(map.values());
+  };
+
+  const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+  let curCat = "all";
+  let curSort = "default";
+  let curSearch = "";
+  let editingWishId = null;
+  let deletingWishId = null;
+  let unitFactor = 100;
+  let unitLabel = "100g당";
+
+  function updateStats() {
+    document.getElementById("statDeals").innerHTML = `${DEALS.length}<span>건</span>`;
+    document.getElementById("statSaved").innerHTML = `${getBookmarks().size}<span>건</span>`;
+    document.getElementById("statWish").innerHTML = `${getWishItems().length}<span>개</span>`;
+  }
+
+  function renderDeals() {
+    const bms = getBookmarks();
+    const q = curSearch.trim().toLowerCase();
+    let list = DEALS.filter(d => {
+      if (curCat === "wish" && !d.wish) return false;
+      if (curCat === "saved" && !bms.has(d.id)) return false;
+      if (["fresh", "food", "living"].includes(curCat) && d.cat !== curCat) return false;
+      if (q && !(d.title + " " + d.store + " " + d.reason).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (curSort === "priceAsc") {
+      list = [...list].sort((a, b) => (a.priceNum || 9999999) - (b.priceNum || 9999999));
+    } else if (curSort === "urgent") {
+      list = [...list].sort((a, b) => b.urgent - a.urgent);
+    }
+    document.getElementById("dealCount").textContent = `${list.length}건 표시 중`;
+    const box = document.getElementById("dealList");
+    if (!list.length) {
+      box.innerHTML = `<div class="empty">조건에 맞는 핫딜이 없어요.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(d => {
+      const saved = bms.has(d.id);
+      const badgeHtml = d.badges.map(b => {
+        const cls = /마감/.test(b) ? "warn" : /최저|신규|42%/.test(b) ? "hot" : /쿠폰|매칭|수산물/.test(b) ? "good" : "";
+        return `<span class="tag ${cls}">${esc(b)}</span>`;
+      }).join("");
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div style="min-width:0;flex:1;">
+              <div class="badges">${badgeHtml}<span class="tag">${esc(d.store)}</span></div>
+              <h3 class="card-title">${esc(d.title)}</h3>
+            </div>
+            <button class="icon-btn ${saved ? "saved" : ""}" data-bm="${esc(d.id)}" aria-label="${saved ? "찜 해제" : "찜하기"}">${saved ? "♥" : "♡"}</button>
+          </div>
+          <div class="price-row">
+            <span class="price-main">${esc(d.price)}</span>
+            <span class="price-meta">${esc(d.ship)} · 기존 ${esc(d.recent)}</span>
+          </div>
+          <p class="reason">${esc(d.reason)}</p>
+          <div class="card-actions">
+            ${d.couponUrl ? `<a class="btn coupon" href="${esc(d.couponUrl)}" target="_blank" rel="noopener">쿠폰 받기</a>` : ""}
+            <a class="btn primary" href="${esc(d.url)}" target="_blank" rel="noopener">특가 바로 보기</a>
+          </div>
+        </article>
+      `;
+    }).join("");
+    box.querySelectorAll("[data-bm]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.bm;
+        const key = LS_BOOKMARK + id;
+        if (localStorage.getItem(key) === "1") localStorage.removeItem(key);
+        else localStorage.setItem(key, "1");
+        updateStats();
+        renderDeals();
+      });
+    });
+  }
+
+  function renderWish() {
+    const items = getWishItems();
+    const box = document.getElementById("wishList");
+    if (!items.length) {
+      box.innerHTML = `<div class="empty">아직 등록된 위시 품목이 없어요. 위 "+ 품목 추가"를 눌러 보세요.</div>`;
+      return;
+    }
+    box.innerHTML = items.map(w => `
+      <article class="card">
+        <div class="card-top">
+          <div style="min-width:0;flex:1;">
+            <div class="badges">
+              ${w.target ? `<span class="tag good">목표 ${esc(w.target)}</span>` : `<span class="tag">목표가 미설정</span>`}
+              ${w.store ? `<span class="tag">${esc(w.store)}</span>` : ""}
+            </div>
+            <h3 class="card-title">${esc(w.name)}</h3>
+          </div>
+          <button class="icon-btn" data-edit="${esc(w.id)}" aria-label="수정">✎</button>
+        </div>
+        <div class="meta-list">
+          <span class="meta-k">현재 최저</span><span class="meta-v" style="font-weight:700;color:var(--hot);">${esc(w.bestPrice || "확인 대기")}</span>
+          ${w.unit ? `<span class="meta-k">단가</span><span class="meta-v">${esc(w.unit)}</span>` : ""}
+          ${w.recent ? `<span class="meta-k">비교 시세</span><span class="meta-v">${esc(w.recent)}</span>` : ""}
+          ${w.note ? `<span class="meta-k">메모</span><span class="meta-v">${esc(w.note)}</span>` : ""}
+        </div>
+        <div class="card-actions">
+          ${w.url ? `<a class="btn primary" href="${esc(w.url)}" target="_blank" rel="noopener">최저가 보기</a>` : ""}
+          <button class="btn danger" data-del="${esc(w.id)}" style="flex:0 0 76px;">삭제</button>
+        </div>
+      </article>
+    `).join("");
+
+    box.querySelectorAll("[data-edit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = getWishItems().find(x => x.id === btn.dataset.edit);
+        if (!item) return;
+        editingWishId = item.id;
+        document.getElementById("wishModalTitle").textContent = "위시 품목 수정";
+        document.getElementById("wName").value = item.name || "";
+        document.getElementById("wTarget").value = item.target || "";
+        document.getElementById("wNote").value = item.note || "";
+        document.getElementById("wishModal").classList.add("open");
+      });
+    });
+
+    box.querySelectorAll("[data-del]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = getWishItems().find(x => x.id === btn.dataset.del);
+        if (!item) return;
+        deletingWishId = item.id;
+        document.getElementById("delTargetName").textContent = item.name;
+        document.getElementById("delModal").classList.add("open");
+      });
+    });
+  }
+
+  function calc() {
+    const getVal = id => Number(document.getElementById(id).value) || 0;
+    const aNet = Math.max(0, getVal("aPrice") + getVal("aShip") - getVal("aDisc"));
+    const bNet = Math.max(0, getVal("bPrice") + getVal("bShip") - getVal("bDisc"));
+    const aQty = getVal("aQty");
+    const bQty = getVal("bQty");
+    const aUnit = aQty > 0 ? (aNet / aQty) * unitFactor : 0;
+    const bUnit = bQty > 0 ? (bNet / bQty) * unitFactor : 0;
+    const fmt = n => Math.round(n).toLocaleString("ko-KR");
+    document.getElementById("aResult").textContent = aQty > 0 ? `실결제 ${fmt(aNet)}원 · ${unitLabel} ${fmt(aUnit)}원` : "용량·개수를 입력해 주세요";
+    document.getElementById("bResult").textContent = bQty > 0 ? `실결제 ${fmt(bNet)}원 · ${unitLabel} ${fmt(bUnit)}원` : "용량·개수를 입력해 주세요";
+    const box = document.getElementById("winnerBox");
+    const title = document.getElementById("winnerTitle");
+    const sub = document.getElementById("winnerSub");
+    box.classList.remove("win-a", "win-b");
+    if (aQty <= 0 || bQty <= 0) {
+      title.textContent = "용량을 모두 입력해 주세요";
+      sub.textContent = "배송비와 할인까지 반영해 진짜 싼 쪽을 비교합니다.";
+      return;
+    }
+    if (Math.abs(aUnit - bUnit) < 0.5) {
+      title.textContent = "두 상품 단가가 거의 같아요";
+      sub.textContent = `${unitLabel} ${fmt(aUnit)}원 — 배송일이나 구성으로 골라 보세요.`;
+    } else if (aUnit < bUnit) {
+      const diff = bUnit - aUnit;
+      const pct = ((diff / bUnit) * 100).toFixed(1);
+      box.classList.add("win-a");
+      title.textContent = `상품 A가 ${pct}% 더 저렴해요`;
+      sub.textContent = `${unitLabel} ${fmt(diff)}원 이득 (A: ${fmt(aUnit)}원 vs B: ${fmt(bUnit)}원)`;
+    } else {
+      const diff = aUnit - bUnit;
+      const pct = ((diff / aUnit) * 100).toFixed(1);
+      box.classList.add("win-b");
+      title.textContent = `상품 B가 ${pct}% 더 저렴해요`;
+      sub.textContent = `${unitLabel} ${fmt(diff)}원 이득 (A: ${fmt(aUnit)}원 vs B: ${fmt(bUnit)}원)`;
+    }
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + tab).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  });
+
+  // Deal controls
+  document.querySelectorAll("#catChips .chip").forEach(ch => {
+    ch.addEventListener("click", () => {
+      document.querySelectorAll("#catChips .chip").forEach(c => c.classList.remove("active"));
+      ch.classList.add("active");
+      curCat = ch.dataset.cat;
+      renderDeals();
+    });
+  });
+  document.getElementById("dealSort").addEventListener("change", e => {
+    curSort = e.target.value;
+    renderDeals();
+  });
+  document.getElementById("dealSearch").addEventListener("input", e => {
+    curSearch = e.target.value;
+    renderDeals();
+  });
+
+  // Wish modal
+  document.getElementById("openAddWishBtn").addEventListener("click", () => {
+    editingWishId = null;
+    document.getElementById("wishModalTitle").textContent = "위시 품목 추가";
+    document.getElementById("wName").value = "";
+    document.getElementById("wTarget").value = "";
+    document.getElementById("wNote").value = "";
+    document.getElementById("wishModal").classList.add("open");
+  });
+  document.getElementById("cancelWishBtn").addEventListener("click", () => {
+    document.getElementById("wishModal").classList.remove("open");
+  });
+  document.getElementById("saveWishBtn").addEventListener("click", () => {
+    const name = document.getElementById("wName").value.trim();
+    if (!name) return;
+    const target = document.getElementById("wTarget").value.trim();
+    const note = document.getElementById("wNote").value.trim();
+    if (editingWishId) {
+      const prev = getWishItems().find(x => x.id === editingWishId) || { id: editingWishId };
+      localStorage.setItem(LS_WISH + editingWishId, JSON.stringify({ ...prev, name, target, note }));
+    } else {
+      const id = "u_" + Date.now().toString(36);
+      localStorage.setItem(LS_WISH + id, JSON.stringify({ id, name, target, note, bestPrice: "확인 대기", unit: "", store: "", recent: "", url: "" }));
+    }
+    document.getElementById("wishModal").classList.remove("open");
+    updateStats();
+    renderWish();
+  });
+
+  document.getElementById("refreshInfoBtn").addEventListener("click", () => {
+    document.getElementById("infoModal").classList.add("open");
+  });
+  document.getElementById("closeInfoBtn").addEventListener("click", () => {
+    document.getElementById("infoModal").classList.remove("open");
+  });
+  document.getElementById("infoModal").addEventListener("click", e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+  });
+
+  document.getElementById("cancelDelBtn").addEventListener("click", () => {
+    deletingWishId = null;
+    document.getElementById("delModal").classList.remove("open");
+  });
+  document.getElementById("confirmDelBtn").addEventListener("click", () => {
+    if (deletingWishId) {
+      localStorage.setItem(LS_WISH_DEL + deletingWishId, "1");
+      localStorage.removeItem(LS_WISH + deletingWishId);
+      deletingWishId = null;
+    }
+    document.getElementById("delModal").classList.remove("open");
+    updateStats();
+    renderWish();
+  });
+
+  // Calc events
+  document.querySelectorAll("#presetChips .chip").forEach(ch => {
+    ch.addEventListener("click", () => {
+      document.querySelectorAll("#presetChips .chip").forEach(c => c.classList.remove("active"));
+      ch.classList.add("active");
+      unitFactor = Number(ch.dataset.unit) || 1;
+      unitLabel = ch.dataset.label || "단위당";
+      calc();
+    });
+  });
+  ["aPrice", "aShip", "aDisc", "aQty", "bPrice", "bShip", "bDisc", "bQty"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calc);
+  });
+
+  updateStats();
+  renderDeals();
+  renderWish();
+  calc();
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

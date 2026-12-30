@@ -1,0 +1,14 @@
+{
+  "name": "핫딜 레이더 · 실시간 특가·위시리스트",
+  "short_name": "핫딜 레이더",
+  "description": "실시간 검증 특가, 위시리스트, 진짜 단가 비교 계산기를 한 번에",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F7F9",
+  "theme_color": "#111214",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
