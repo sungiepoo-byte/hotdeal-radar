@@ -482,6 +482,18 @@
   }
   .view { display: none; }
   .view.active { display: block; }
+  .update-pill { font-size: 11px; color: var(--muted); }
+  .affiliate-notice {
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--card-2, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.08));
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--muted);
+    word-break: keep-all;
+  }
 </style>
 </head>
 <body>
@@ -493,6 +505,8 @@
     </div>
     <span class="update-pill" id="updatedPill">12/30 21:05 기준</span>
   </header>
+
+  <p class="affiliate-notice" role="note">이 앱의 상품 링크에는 쿠팡 파트너스 및 제휴 마케팅 활동의 일환으로, 구매 시 일정액의 수수료를 제공받는 제휴 링크가 포함될 수 있습니다.</p>
 
   <section class="stats-grid" aria-label="요약">
     <div class="stat-card">
@@ -716,6 +730,54 @@
     return Array.from(map.values());
   };
 
+  const AFFILIATE_CONFIG = {
+    // 쿠팡 파트너스: 포털에서 발급한 AF 코드 또는 딜별 affUrl(link.coupang.com) 사용
+    coupangTrackingCode: "",
+    // 링크프라이스: 가입 후 발급받은 Affiliate ID (예: A100XXXXXX)
+    linkpriceAffiliateId: "",
+    // 머천트 승인 완료된 쇼핑몰만 링크프라이스 딥링크로 자동 변환
+    linkpriceMalls: {
+      "gmarket.co.kr": "gmarket",
+      "auction.co.kr": "auction",
+      "11st.co.kr": "11st",
+      "ssg.com": "ssg",
+      "emart.ssg.com": "emart"
+    }
+  };
+
+  const toAffiliateUrl = (rawUrl, customAffUrl) => {
+    if (customAffUrl && /^https?:\/\//i.test(customAffUrl)) return customAffUrl;
+    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return "#";
+    try {
+      const u = new URL(rawUrl);
+      const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+      // 이미 단축/제휴 링크이면 그대로 반환
+      if (host === "link.coupang.com" || host === "click.linkprice.com" || host === "lase.kr") {
+        return rawUrl;
+      }
+      // 링크프라이스 자동 딥링크 변환
+      if (AFFILIATE_CONFIG.linkpriceAffiliateId) {
+        const mallEntry = Object.entries(AFFILIATE_CONFIG.linkpriceMalls).find(
+          ([domain]) => host === domain || host.endsWith("." + domain)
+        );
+        if (mallEntry) {
+          const m = encodeURIComponent(mallEntry[1]);
+          const a = encodeURIComponent(AFFILIATE_CONFIG.linkpriceAffiliateId);
+          const tu = encodeURIComponent(rawUrl);
+          return `https://click.linkprice.com/click.php?m=${m}&a=${a}&l=9999&l_cd1=3&l_cd2=0&tu=${tu}`;
+        }
+      }
+      // 쿠팡 파트너스: 공식 API/포털 단축 URL(affUrl)을 우선 사용하며, 미등록 시 원본 URL 유지
+      if (AFFILIATE_CONFIG.coupangTrackingCode && (host === "coupang.com" || host.endsWith(".coupang.com"))) {
+        if (!u.searchParams.has("lptag")) {
+          u.searchParams.set("lptag", AFFILIATE_CONFIG.coupangTrackingCode);
+        }
+        return u.toString();
+      }
+    } catch {}
+    return rawUrl;
+  };
+
   const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
   let curCat = "all";
@@ -774,8 +836,8 @@
           </div>
           <p class="reason">${esc(d.reason)}</p>
           <div class="card-actions">
-            ${d.couponUrl ? `<a class="btn coupon" href="${esc(d.couponUrl)}" target="_blank" rel="noopener">쿠폰 받기</a>` : ""}
-            <a class="btn primary" href="${esc(d.url)}" target="_blank" rel="noopener">특가 바로 보기</a>
+            ${d.couponUrl ? `<a class="btn coupon" href="${esc(toAffiliateUrl(d.couponUrl, d.couponAffUrl))}" target="_blank" rel="noopener sponsored">쿠폰 받기</a>` : ""}
+            <a class="btn primary" href="${esc(toAffiliateUrl(d.url, d.affUrl))}" target="_blank" rel="noopener sponsored">특가 바로 보기</a>
           </div>
         </article>
       `;
@@ -818,7 +880,7 @@
           ${w.note ? `<span class="meta-k">메모</span><span class="meta-v">${esc(w.note)}</span>` : ""}
         </div>
         <div class="card-actions">
-          ${w.url ? `<a class="btn primary" href="${esc(w.url)}" target="_blank" rel="noopener">최저가 보기</a>` : ""}
+          ${w.url ? `<a class="btn primary" href="${esc(toAffiliateUrl(w.url, w.affUrl))}" target="_blank" rel="noopener sponsored">최저가 보기</a>` : ""}
           <button class="btn danger" data-del="${esc(w.id)}" style="flex:0 0 76px;">삭제</button>
         </div>
       </article>
