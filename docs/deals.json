@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-30 21:05",
+  "updatedLabel": "12/30 21:05 기준",
+  "affiliate": {
+    "coupangTrackingCode": "AF1727621",
+    "linkpriceAffiliateId": "A100713471"
+  },
+  "deals": [
+    {
+      "id": "d1",
+      "title": "고당도 제주 노지 감귤 10kg (대과)",
+      "cat": "fresh",
+      "wish": false,
+      "badges": [
+        "신규",
+        "42%↓"
+      ],
+      "priceNum": 9570,
+      "price": "9,570원",
+      "ship": "무료배송",
+      "recent": "옥션 9,690원 / G마켓 10,690원",
+      "store": "G마켓",
+      "reason": "1kg당 957원, 만 원 밑 대과 특가 (12/30 19:11 신규)",
+      "url": "https://item.gmarket.co.kr/Item?goodscode=4879009951",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d2",
+      "title": "통영 비단 홍가리비 4kg (1kg×4개)",
+      "cat": "fresh",
+      "wish": true,
+      "badges": [
+        "역대 최저",
+        "위시 매칭"
+      ],
+      "priceNum": 9000,
+      "price": "9,000원",
+      "ship": "네멤 무배",
+      "recent": "타몰 21,560~27,600원",
+      "store": "네이버쇼핑",
+      "reason": "1kg당 2,250원 역대 최저가 · 21:05 현재 진행 유지",
+      "url": "https://smartstore.naver.com/dugyeol_ty/products/7114658355",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d3",
+      "title": "빅파이 거제유자 324g × 3개",
+      "cat": "food",
+      "wish": false,
+      "badges": [
+        "신규",
+        "90일 최저"
+      ],
+      "priceNum": 11190,
+      "price": "11,190원",
+      "ship": "무료배송",
+      "recent": "직전 최저 11,390원",
+      "store": "쿠팡",
+      "reason": "오늘 최다 반응 1위 · 90일 최저가 갱신",
+      "url": "https://www.coupang.com/vp/products/9794228951?itemId=29334945573&vendorItemId=96248621319",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d4",
+      "title": "필립스 알카라인 AA 건전지 40개입",
+      "cat": "living",
+      "wish": false,
+      "badges": [
+        "신규",
+        "90일 최저"
+      ],
+      "priceNum": 10640,
+      "price": "10,640원",
+      "ship": "와우 무배",
+      "recent": "직전 11,840원 / 다나와 12,970원",
+      "store": "쿠팡",
+      "reason": "개당 266원 대용량 · 90일 최저가 갱신",
+      "url": "https://www.coupang.com/vp/products/7834933294?itemId=21315253684&vendorItemId=95613392596",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d5",
+      "title": "유귀열 도가니탕 700g × 5팩 (10인분)",
+      "cat": "food",
+      "wish": false,
+      "badges": [
+        "신규"
+      ],
+      "priceNum": 19960,
+      "price": "19,960원",
+      "ship": "무료배송",
+      "recent": "타몰 쿠폰가 20,370원",
+      "store": "롯데온",
+      "reason": "100g당 570원 · 12/30 20:32 등록",
+      "url": "https://www.lotteon.com/p/product/LO2542941593?sitmNo=LO2542941593_2542941594",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d6",
+      "title": "자연산 대방어 필렛 500g",
+      "cat": "fresh",
+      "wish": true,
+      "badges": [
+        "오늘 자정 마감",
+        "위시 매칭"
+      ],
+      "priceNum": 25760,
+      "price": "25,760원",
+      "ship": "무료배송",
+      "recent": "온라인 평균 31,900원",
+      "store": "토스쇼핑",
+      "reason": "토스 하루특가 · G마켓 22,980원과 비교 추천",
+      "url": "https://toss.shopping/t/783690105",
+      "couponUrl": "",
+      "urgent": 1
+    },
+    {
+      "id": "d7",
+      "title": "수비드 통삼겹살 1kg × 2팩 (총 2kg)",
+      "cat": "fresh",
+      "wish": true,
+      "badges": [
+        "오늘 자정 마감",
+        "위시 매칭"
+      ],
+      "priceNum": 33900,
+      "price": "33,900원",
+      "ship": "무료배송",
+      "recent": "평시 39,000원+",
+      "store": "토스쇼핑",
+      "reason": "에어프라이어·캠핑용 하루특가 (자정 종료)",
+      "url": "https://toss.shopping/t/2707166227",
+      "couponUrl": "",
+      "urgent": 1
+    },
+    {
+      "id": "d8",
+      "title": "네덜란드산 대패 삼겹살 2kg (1kg+1kg)",
+      "cat": "fresh",
+      "wish": true,
+      "badges": [
+        "위시 매칭"
+      ],
+      "priceNum": 15530,
+      "price": "15,530원",
+      "ship": "무료배송",
+      "recent": "옥션 통삼겹 2kg 15,340원",
+      "store": "G마켓",
+      "reason": "100g당 777원 무배 · 21:05 진행 유지",
+      "url": "https://item.gmarket.co.kr/Item?goodscode=3075536766",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d9",
+      "title": "참삼겹살 500g × 6팩 (총 3kg)",
+      "cat": "fresh",
+      "wish": true,
+      "badges": [
+        "위시 매칭"
+      ],
+      "priceNum": 26980,
+      "price": "26,980원",
+      "ship": "무료배송",
+      "recent": "12/10 최저 25,900원",
+      "store": "G마켓",
+      "reason": "100g당 899원 소분 6팩 무배 특가",
+      "url": "https://item.gmarket.co.kr/Item?goodscode=4920726046",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d10",
+      "title": "이마트 고래잇 페스타 황제방어회 240g",
+      "cat": "fresh",
+      "wish": true,
+      "badges": [
+        "12/31~1/3",
+        "위시 매칭"
+      ],
+      "priceNum": 19990,
+      "price": "19,990원",
+      "ship": "오프라인 행사",
+      "recent": "평시 25,000원+",
+      "store": "이마트",
+      "reason": "9~10kg급 제주 모슬포 대방어 4,000마리 한정",
+      "url": "https://www.diarypoint.com/news/articleView.html?idxno=8908",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d11",
+      "title": "난각번호 1번 유정란 무항생제 20구",
+      "cat": "fresh",
+      "wish": true,
+      "badges": [
+        "위시 매칭"
+      ],
+      "priceNum": 11900,
+      "price": "11,900원",
+      "ship": "무료배송",
+      "recent": "평시 14,700원+",
+      "store": "온라인몰",
+      "reason": "구당 595원 · 60구 대용량(구당 312원)과 비교 추천",
+      "url": "https://www.hotdeals.kr/deals/InvenHotDeal/369488",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d12",
+      "title": "우체국쇼핑 구운계란 2판 60알",
+      "cat": "food",
+      "wish": false,
+      "badges": [
+        "인기"
+      ],
+      "priceNum": 13900,
+      "price": "13,900원",
+      "ship": "무료배송",
+      "recent": "타 구운란 9,600~16,900원",
+      "store": "우체국쇼핑",
+      "reason": "구당 232원 · 21:05 진행 유지",
+      "url": "https://hotdeal.zip/%EC%9B%90%EC%A3%BC-%EC%A0%84%EC%A3%BC%ED%9D%AC%EB%8B%98%EC%9D%98-%EA%B5%AC%EC%9A%B4%EA%B3%84%EB%9E%80-2%ED%8C%90-60%EC%95%8C-61fn",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d13",
+      "title": "비비고 사골곰탕 500g × 18봉",
+      "cat": "food",
+      "wish": false,
+      "badges": [
+        "90일 최저"
+      ],
+      "priceNum": 15900,
+      "price": "15,900원",
+      "ship": "무료배송",
+      "recent": "직전 17,690원",
+      "store": "토스쇼핑",
+      "reason": "봉당 883원 · 90일 최저가 갱신",
+      "url": "https://toss.shopping/t/11878721",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d14",
+      "title": "와이 액체세제 2.5L × 4개 (총 10L)",
+      "cat": "living",
+      "wish": false,
+      "badges": [
+        "관측 최저"
+      ],
+      "priceNum": 6540,
+      "price": "6,540원",
+      "ship": "무료배송",
+      "recent": "최근 6,590~6,810원",
+      "store": "G마켓",
+      "reason": "1L당 654원 · 쿠폰 적용 시 6,530원",
+      "url": "https://item.gmarket.co.kr/Item?goodscode=4441849180",
+      "couponUrl": "",
+      "urgent": 0
+    },
+    {
+      "id": "d15",
+      "title": "네이버 수산대전 20% 할인쿠폰 (~1/12)",
+      "cat": "living",
+      "wish": true,
+      "badges": [
+        "쿠폰",
+        "위시 수산물"
+      ],
+      "priceNum": 0,
+      "price": "20% 할인",
+      "ship": "+3% 추가쿠폰",
+      "recent": "최대 1만원 할인",
+      "store": "네이버쇼핑",
+      "reason": "대방어·광어·홍가리비 등 국산 수산물 적용 가능",
+      "url": "https://shopping.naver.com/event/6b239b27c64c0007fea4e552",
+      "couponUrl": "https://shopping.naver.com/event/6b239b27c64c0007fea4e552",
+      "urgent": 0
+    }
+  ],
+  "wish": [
+    {
+      "id": "w_egg",
+      "name": "난각1번 달걀",
+      "target": "",
+      "bestPrice": "18,740원 (60구 무배)",
+      "unit": "구당 312원",
+      "store": "G마켓",
+      "recent": "20,750원 (알참참 60구)",
+      "url": "https://link.gmarket.co.kr/5dap0brfEB",
+      "note": "12/30 21:05 기준 60구 최저 유지"
+    },
+    {
+      "id": "w_pork",
+      "name": "삼겹살",
+      "target": "",
+      "bestPrice": "15,340원 (통삼겹 2kg) / 10,980원 (듀록 1kg)",
+      "unit": "100g당 767원",
+      "store": "옥션 / G마켓",
+      "recent": "대패 2kg 15,530원",
+      "url": "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E792719480",
+      "note": "토스 수비드 2kg 33,900원 오늘 자정 마감"
+    },
+    {
+      "id": "w_yellowtail",
+      "name": "대방어",
+      "target": "",
+      "bestPrice": "22,980원 (10kg+ 필렛 500g)",
+      "unit": "100g당 4,596원",
+      "store": "G마켓",
+      "recent": "토스 500g 25,760원",
+      "url": "https://item.gmarket.co.kr/Item?goodscode=4946355280",
+      "note": "이마트 240g 19,990원 내일(12/31) 시작"
+    },
+    {
+      "id": "w_flatfish",
+      "name": "광어필렛",
+      "target": "",
+      "bestPrice": "16,990원 (400g) / 21,920원 (500g)",
+      "unit": "100g당 약 4,248원",
+      "store": "G마켓",
+      "recent": "400g 쿠폰가 무배",
+      "url": "https://item.gmarket.co.kr/Item?goodscode=4638226616",
+      "note": "네이버 수산대전 20% 쿠폰(1/12까지) 활용 가능"
+    },
+    {
+      "id": "w_scallop",
+      "name": "홍가리비",
+      "target": "",
+      "bestPrice": "9,000원 (통영 4kg 네멤 무배)",
+      "unit": "1kg당 2,250원 · 역대 최저",
+      "store": "네이버쇼핑",
+      "recent": "타몰 21,560원~",
+      "url": "https://smartstore.naver.com/dugyeol_ty/products/7114658355",
+      "note": "옵션3(1kg×4개) 기준 · 21:05 진행 유지"
+    }
+  ]
+}
