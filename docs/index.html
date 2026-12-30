@@ -734,14 +734,13 @@
     // 쿠팡 파트너스: 포털에서 발급한 AF 코드 또는 딜별 affUrl(link.coupang.com) 사용
     coupangTrackingCode: "",
     // 링크프라이스: 가입 후 발급받은 Affiliate ID (예: A100XXXXXX)
-    linkpriceAffiliateId: "",
+    linkpriceAffiliateId: "A100713471",
     // 머천트 승인 완료된 쇼핑몰만 링크프라이스 딥링크로 자동 변환
     linkpriceMalls: {
       "gmarket.co.kr": "gmarket",
       "auction.co.kr": "auction",
-      "11st.co.kr": "11st",
-      "ssg.com": "ssg",
-      "emart.ssg.com": "emart"
+      "lotteon.com": "lotteon",
+      "shopping.toss.im": "tossshop"
     }
   };
 
@@ -752,7 +751,7 @@
       const u = new URL(rawUrl);
       const host = u.hostname.replace(/^www\./i, "").toLowerCase();
       // 이미 단축/제휴 링크이면 그대로 반환
-      if (host === "link.coupang.com" || host === "click.linkprice.com" || host === "lase.kr") {
+      if (host === "link.coupang.com" || host === "click.linkprice.com" || host === "lase.kr" || host === "bestmore.net") {
         return rawUrl;
       }
       // 링크프라이스 자동 딥링크 변환
@@ -764,7 +763,7 @@
           const m = encodeURIComponent(mallEntry[1]);
           const a = encodeURIComponent(AFFILIATE_CONFIG.linkpriceAffiliateId);
           const tu = encodeURIComponent(rawUrl);
-          return `https://click.linkprice.com/click.php?m=${m}&a=${a}&l=9999&l_cd1=3&l_cd2=0&tu=${tu}`;
+          return `https://bestmore.net/click.php?m=${m}&a=${a}&l=9999&l_cd1=3&l_cd2=0&tu=${tu}`;
         }
       }
       // 쿠팡 파트너스: 공식 API/포털 단축 URL(affUrl)을 우선 사용하며, 미등록 시 원본 URL 유지
