@@ -657,7 +657,7 @@
 <div class="modal-bg" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
   <div class="sheet">
     <h3 id="infoModalTitle">최신 특가 갱신 안내</h3>
-    <p class="brand-sub" style="margin:0;line-height:1.6;color:var(--text);">특가 목록과 위시 최저가는 앱이 새 버전으로 업데이트될 때 최신 핫딜로 갱신돼요. 지금 보고 있는 기준 시각은 상단 배지에 표시돼 있어요.<br><br>찜한 딜·목표가·직접 추가한 품목은 이 기기에 그대로 저장돼요.</p>
+    <p class="brand-sub" style="margin:0;line-height:1.6;color:var(--text);">앱이 열릴 때마다 실시간 데이터 피드(<code>deals.json</code> / API)에서 최신 핫딜과 위시 최저가를 자동으로 받아와요. 상단 기준 시각 배지를 탭하면 바로 새로고침할 수 있어요.<br><br>찜한 딜·목표가·직접 추가한 품목은 이 기기에 그대로 저장돼요.</p>
     <div class="sheet-actions">
       <button class="btn primary" id="closeInfoBtn" type="button">확인</button>
     </div>
@@ -666,7 +666,7 @@
 
 <script>
 (() => {
-  const DEALS = [
+  let DEALS = [
     { id: "d1", title: "고당도 제주 노지 감귤 10kg (대과)", cat: "fresh", wish: false, badges: ["신규", "42%↓"], priceNum: 9570, price: "9,570원", ship: "무료배송", recent: "옥션 9,690원 / G마켓 10,690원", store: "G마켓", reason: "1kg당 957원, 만 원 밑 대과 특가 (12/30 19:11 신규)", url: "https://item.gmarket.co.kr/Item?goodscode=4879009951", couponUrl: "", urgent: 0 },
     { id: "d2", title: "통영 비단 홍가리비 4kg (1kg×4개)", cat: "fresh", wish: true, badges: ["역대 최저", "위시 매칭"], priceNum: 9000, price: "9,000원", ship: "네멤 무배", recent: "타몰 21,560~27,600원", store: "네이버쇼핑", reason: "1kg당 2,250원 역대 최저가 · 21:05 현재 진행 유지", url: "https://smartstore.naver.com/dugyeol_ty/products/7114658355", couponUrl: "", urgent: 0 },
     { id: "d3", title: "빅파이 거제유자 324g × 3개", cat: "food", wish: false, badges: ["신규", "90일 최저"], priceNum: 11190, price: "11,190원", ship: "무료배송", recent: "직전 최저 11,390원", store: "쿠팡", reason: "오늘 최다 반응 1위 · 90일 최저가 갱신", url: "https://www.coupang.com/vp/products/9794228951?itemId=29334945573&vendorItemId=96248621319", couponUrl: "", urgent: 0 },
@@ -684,7 +684,7 @@
     { id: "d15", title: "네이버 수산대전 20% 할인쿠폰 (~1/12)", cat: "living", wish: true, badges: ["쿠폰", "위시 수산물"], priceNum: 0, price: "20% 할인", ship: "+3% 추가쿠폰", recent: "최대 1만원 할인", store: "네이버쇼핑", reason: "대방어·광어·홍가리비 등 국산 수산물 적용 가능", url: "https://shopping.naver.com/event/6b239b27c64c0007fea4e552", couponUrl: "https://shopping.naver.com/event/6b239b27c64c0007fea4e552", urgent: 0 }
   ];
 
-  const DEFAULT_WISH = [
+  let DEFAULT_WISH = [
     { id: "w_egg", name: "난각1번 달걀", target: "", bestPrice: "18,740원 (60구 무배)", unit: "구당 312원", store: "G마켓", recent: "20,750원 (알참참 60구)", url: "https://link.gmarket.co.kr/5dap0brfEB", note: "12/30 21:05 기준 60구 최저 유지" },
     { id: "w_pork", name: "삼겹살", target: "", bestPrice: "15,340원 (통삼겹 2kg) / 10,980원 (듀록 1kg)", unit: "100g당 767원", store: "옥션 / G마켓", recent: "대패 2kg 15,530원", url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E792719480", note: "토스 수비드 2kg 33,900원 오늘 자정 마감" },
     { id: "w_yellowtail", name: "대방어", target: "", bestPrice: "22,980원 (10kg+ 필렛 500g)", unit: "100g당 4,596원", store: "G마켓", recent: "토스 500g 25,760원", url: "https://item.gmarket.co.kr/Item?goodscode=4946355280", note: "이마트 240g 19,990원 내일(12/31) 시작" },
@@ -1046,10 +1046,56 @@
     document.getElementById(id).addEventListener("input", calc);
   });
 
+  // ===== 실시간 데이터 피드 (방법 2: JSON / 추후 Cloudflare Worker · 쿠팡 API URL로 교체 가능) =====
+  const LIVE_FEED_URL = "./deals.json";
+  let feedLoading = false;
+
+  async function loadLiveFeed(manual) {
+    if (feedLoading) return;
+    feedLoading = true;
+    const pill = document.getElementById("updatedPill");
+    if (pill && manual) pill.textContent = "새로고침 중…";
+    try {
+      const sep = LIVE_FEED_URL.includes("?") ? "&" : "?";
+      const res = await fetch(LIVE_FEED_URL + sep + "t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (Array.isArray(data.deals) && data.deals.length > 0) DEALS = data.deals;
+      if (Array.isArray(data.wish) && data.wish.length > 0) DEFAULT_WISH = data.wish;
+      if (data.affiliate && typeof data.affiliate === "object") {
+        if (typeof data.affiliate.coupangTrackingCode === "string" && data.affiliate.coupangTrackingCode) {
+          AFFILIATE_CONFIG.coupangTrackingCode = data.affiliate.coupangTrackingCode;
+        }
+        if (typeof data.affiliate.linkpriceAffiliateId === "string" && data.affiliate.linkpriceAffiliateId) {
+          AFFILIATE_CONFIG.linkpriceAffiliateId = data.affiliate.linkpriceAffiliateId;
+        }
+      }
+      if (pill) pill.textContent = data.updatedLabel || (data.updatedAt ? data.updatedAt + " 기준" : "실시간 연동됨");
+      updateStats();
+      renderDeals();
+      renderWish();
+    } catch (err) {
+      if (pill && manual) pill.textContent = "오프라인 (저장본)";
+    } finally {
+      feedLoading = false;
+    }
+  }
+
+  const updatedPillEl = document.getElementById("updatedPill");
+  if (updatedPillEl) {
+    updatedPillEl.style.cursor = "pointer";
+    updatedPillEl.title = "탭하여 최신 핫딜 다시 불러오기";
+    updatedPillEl.addEventListener("click", () => loadLiveFeed(true));
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadLiveFeed(false);
+  });
+
   updateStats();
   renderDeals();
   renderWish();
   calc();
+  loadLiveFeed(false);
 })();
 </script>
 <script>
